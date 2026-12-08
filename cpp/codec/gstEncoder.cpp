@@ -314,7 +314,9 @@ bool gstEncoder::initPipeline()
 		mOptions.bitRate = 4000000;
 
 	// set payload type to be 96 (allows for proper foxglove connection with BSB media gateway)
-	mOptions.payload_type = 96;
+    // TODO double check that the payload type for the frames being sent is the same payload type that is expected
+    // on the receiving end
+	// mOptions.payload_type = 96;
 
 	// build pipeline string
 	if( !buildLaunchStr() )
