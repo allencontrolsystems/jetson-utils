@@ -223,7 +223,7 @@ bool videoOutput::Render( void* image, uint32_t width, uint32_t height, imageFor
 }
 
 // SetFrameTimestamp
-void videoOutput::SetFrameTimestamp( double unix_time_now )
+void videoOutput::SetFrameTimestamp( uint64_t unix_time_now )
 {
     const uint32_t numOutputs = mOutputs.size();
 

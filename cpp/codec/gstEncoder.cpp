@@ -329,19 +329,6 @@ bool gstEncoder::initPipeline()
 	GError* err = NULL;
 	mPipeline = gst_parse_launch(mLaunchStr.c_str(), &err);
 
-	GstElement* parse = gst_bin_get_by_name(GST_BIN(mPipeline), "sei_parse");
-	if (parse) {
-		GstPad* pad = gst_element_get_static_pad(parse, "src");
-		gst_pad_add_probe(pad, GST_PAD_PROBE_TYPE_BUFFER, sei_probe, this, nullptr);
-		gst_object_unref(pad);
-		gst_object_unref(parse);
-		LogInfo(LOG_GSTREAMER "gstEncoder -- found sei_parse, timestamps embedded\n");
-	} else {
-		LogWarning(LOG_GSTREAMER "gstEncoder -- couldn't find sei_parse, timestamps not embedded\n");
-	}
-
-    sTsCaps = gst_caps_new_empty_simple("timestamp/x-unix-ns");
-
 	if( err != NULL )
 	{
 		LogError(LOG_GSTREAMER "gstEncoder -- failed to create pipeline\n");
@@ -349,6 +336,19 @@ bool gstEncoder::initPipeline()
 		g_error_free(err);
 		return false;
 	}
+
+    GstElement* parse = gst_bin_get_by_name(GST_BIN(mPipeline), "sei_parse");
+    if (parse) {
+        GstPad* pad = gst_element_get_static_pad(parse, "src");
+        gst_pad_add_probe(pad, GST_PAD_PROBE_TYPE_BUFFER, sei_probe, this, nullptr);
+        gst_object_unref(pad);
+        gst_object_unref(parse);
+        LogInfo(LOG_GSTREAMER "gstEncoder -- found sei_parse, timestamps embedded\n");
+    } else {
+        LogWarning(LOG_GSTREAMER "gstEncoder -- couldn't find sei_parse, timestamps not embedded\n");
+    }
+
+    sTsCaps = gst_caps_new_empty_simple("timestamp/x-unix-ns");
 
 	GstPipeline* pipeline = GST_PIPELINE(mPipeline);
 
@@ -601,12 +601,10 @@ bool gstEncoder::buildLaunchStr()
 
 	}
 
-	if( mOptions.codec == videoOptions::CODEC_H264 ) {
-#ifndef __aarch64__
-	    ss << "! h264parse name=sei_parse config-interval=-1 ";
-#endif
-	    ss << "! video/x-h264,stream-format=byte-stream,alignment=au ! ";
-	}
+    if (mOptions.codec == videoOptions::CODEC_H264) {
+        ss << "! h264parse name=sei_parse config-interval=-1 ";
+        ss << "! video/x-h264,profile=constrained_baseline,stream-format=byte-stream,alignment=au ! ";
+    }
 	else if( mOptions.codec == videoOptions::CODEC_H265 )
 		ss << "! video/x-h265 ! ";
 	else if( mOptions.codec == videoOptions::CODEC_VP8 )
@@ -771,6 +769,10 @@ void gstEncoder::onBufferReleased( void* user_data )
 // encodeYUV
 bool gstEncoder::encodeYUV( void* buffer, size_t size, int slot )
 {
+    // to avoid having stale timestamps, always clear mFrameTimestamp after a frame is done being encoded
+    const uint64_t frame_timestamp_ns = mFrameTimestamp;
+    mFrameTimestamp = 0;
+
 	if( !buffer || size == 0 )
 		return false;
 
@@ -853,8 +855,8 @@ bool gstEncoder::encodeYUV( void* buffer, size_t size, int slot )
 	memcpy(GST_BUFFER_DATA(gstBuffer), buffer, size);
 #endif
 
-    if (mFrameTimestamp != 0) {
-        gst_buffer_add_reference_timestamp_meta(gstBuffer, sTsCaps, mFrameTimestamp, GST_CLOCK_TIME_NONE);
+    if (frame_timestamp_ns != 0) {
+        gst_buffer_add_reference_timestamp_meta(gstBuffer, sTsCaps, frame_timestamp_ns, GST_CLOCK_TIME_NONE);
     }
 
 	// queue buffer to gstreamer
