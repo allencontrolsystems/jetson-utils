@@ -603,7 +603,7 @@ bool gstEncoder::buildLaunchStr()
 
     if (mOptions.codec == videoOptions::CODEC_H264) {
         ss << "! h264parse name=sei_parse config-interval=-1 ";
-        ss << "! video/x-h264,profile=constrained_baseline,stream-format=byte-stream,alignment=au ! ";
+        ss << "! video/x-h264,profile=constrained-baseline,stream-format=byte-stream,alignment=au ! ";
     }
 	else if( mOptions.codec == videoOptions::CODEC_H265 )
 		ss << "! video/x-h265 ! ";
