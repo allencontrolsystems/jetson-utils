@@ -84,7 +84,7 @@ public:
      * Set the frame timestamp.
      * @see videoOutput::SetFrameTimestamp()
      */
-    virtual void SetFrameTimestamp( uint64_t unix_time_now ) { mFrameTimestamp = unix_time_now; videoOutput::SetFrameTimestamp(unix_time_now); }
+    virtual void SetFrameTimestamp( uint64_t frame_timestamp_unix_ns ) { mFrameTimestamp = frame_timestamp_unix_ns; videoOutput::SetFrameTimestamp(frame_timestamp_unix_ns); }
 
 	/**
 	 * Open the stream.

@@ -223,13 +223,13 @@ bool videoOutput::Render( void* image, uint32_t width, uint32_t height, imageFor
 }
 
 // SetFrameTimestamp
-void videoOutput::SetFrameTimestamp( uint64_t unix_time_now )
+void videoOutput::SetFrameTimestamp( uint64_t frame_timestamp_unix_ns )
 {
     const uint32_t numOutputs = mOutputs.size();
 
     for( uint32_t n=0; n < numOutputs; n++ )
     {
-        mOutputs[n]->SetFrameTimestamp(unix_time_now);
+        mOutputs[n]->SetFrameTimestamp(frame_timestamp_unix_ns);
     }
 }
 
