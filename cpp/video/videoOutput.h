@@ -209,9 +209,9 @@ public:
     /**
      * Set the timestamp at which the frame was captured.
      *
-     * @param unix_time_now The UNIX time, in nanoseconds, at which each frame is captured.
+     * @param frame_timestamp_unix_ns The UNIX time, in nanoseconds, at which each frame is captured.
      */
-    virtual void SetFrameTimestamp( uint64_t unix_time_now );
+    virtual void SetFrameTimestamp( uint64_t frame_timestamp_unix_ns );
 
 	/**
 	 * Begin streaming the device.
